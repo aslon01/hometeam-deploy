@@ -11,5 +11,5 @@ jobs:
     # (« Mettez version-kit au même SHA que uses: »).
     uses: aslon/homelab-tenant-kit/.github/workflows/verifier.yml@b3f4d2ace9a3e3e7b108ff8ba9ae5f5cb8011ee8 # v1.3.3
     with:
-      team: monequipe
+      team: hometeam
       version-kit: b3f4d2ace9a3e3e7b108ff8ba9ae5f5cb8011ee8 # v1.3.3
