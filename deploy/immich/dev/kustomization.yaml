@@ -9,9 +9,9 @@ resources:
   - ../base
 images:
   - name: immich                   # le nom écrit dans base/app.yaml
-    newName: ghcr.io/nginx/nginx-unprivileged
-    newTag: 1.31.8-alpine         # tag précis, jamais latest
-    digest: sha256:16de44aff58d6a3906f4eb1499d930378b7f0fa96fdebc7d10962d2b2a4e794b
+    newName: ghcr.io/aslon01/immich
+    newTag: sha-eb8d7599ba95         # tag précis, jamais latest
+    digest: sha256:6ec0aafa119a72f5be2e0918d7630eb32b7ddceaede0ca092547a9cb857f10b5
 patches:
   - path: page.yaml              # surcharge du ConfigMap immich-page
   - target:
