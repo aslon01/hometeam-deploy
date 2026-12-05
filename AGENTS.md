@@ -36,7 +36,8 @@ namespaces (`<équipe>-<app>`), l'ouverture de la prod la première fois, les me
 - Livraison automatique (dossier `app/` du modèle) : un push sur `main` qui touche `app/` lance **livrer** (build,
   PR « dev: … » fusionnée dès que ses checks sont verts, fumée de dev, puis PR « prod: … » avec la même image) ;
   **valider la prod = relire et fusionner la PR « prod: »**, jamais fusionnée par un workflow ; **promouvoir**, à la
-  main, ouvre la même PR « prod: » ; une nouvelle PR ferme celles qu'elle remplace. **fumee**, après chaque fusion dans `deploy/`, attend
+  main, ouvre la même PR « prod: » ; une nouvelle PR ferme celles qu'elle remplace. Chaque fumée réussie enregistre
+  un déploiement des environnements GitHub `dev` et `prod` (Deployments), sans approbation obligatoire. **fumee**, après chaque fusion dans `deploy/`, attend
   `ok <tag>` sur `/health` (6 min au plus) ; sauté en dev sans `smoke: true` et en prod pour une app derrière Access ; coupé par `HOMELAB_FUMEE=off`. Le code dans le dépôt de déploiement est une simplification pour la prise en main ; la cible est un dépôt de
   code séparé.
 
