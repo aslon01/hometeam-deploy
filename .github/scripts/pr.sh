@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
 # Ouvre la PR de livraison d'un environnement : commit du seul deploy/<app>/<env>/kustomization.yaml (déjà modifié
-# par image.sh) sur la branche livraison/<app>-<env>-<tag>, PR « <env>: <app> <tag> », puis ferme les PR de livraison
-# plus anciennes du même environnement (remplacees.sh). Imprime l'URL de la PR ; l'écrit aussi dans $GITHUB_OUTPUT
+# par image.sh) sur la branche livraison/<app>-<env>-<tag>-<8 premiers caractères du digest>, PR « <env>: <app>
+# <tag> », puis ferme les PR de livraison plus anciennes du même environnement (remplacees.sh). Fichier inchangé
+# (image déjà en place, run relancé) : rien n'est ouvert, url vide, code 0. Imprime l'URL de la PR ; l'écrit aussi dans $GITHUB_OUTPUT
 # (url=…) quand il existe. Utilise gh et git (GH_TOKEN, DEPOT = propriétaire/dépôt).
 #   pr.sh <app> <env> <corps de la PR>
 set -euo pipefail
 app="$1" env="$2" corps="$3"
 fichier="deploy/$app/$env/kustomization.yaml"
+if git diff --quiet -- "$fichier"; then # déjà cette image : rien à proposer (url vide)
+  echo "::notice title=Rien à livrer ($env)::$fichier a déjà cette image."
+  [ -z "${GITHUB_OUTPUT:-}" ] || echo "url=" >>"$GITHUB_OUTPUT"
+  exit 0
+fi
 read -r nom tag digest < <(.github/scripts/image.sh lire "$fichier")
-branche="livraison/$app-$env-$tag"
+court="${digest#sha256:}"; branche="livraison/$app-$env-$tag-${court:0:8}"
 git config user.name "livraison-homelab[bot]"
 git config user.email "livraison-homelab@users.noreply.github.com"
 git switch -q -c "$branche"
