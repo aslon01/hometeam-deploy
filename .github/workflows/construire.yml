@@ -83,6 +83,8 @@ jobs:
           git switch -c "$branche"
           git commit -qam "dev: $APP $TAG"
           git push -q "https://x-access-token:${GH_TOKEN}@github.com/$DEPOT.git" "HEAD:refs/heads/$branche"
-          gh pr create --head "$branche" --base main --title "dev: $APP $TAG" --body "Image construite depuis ${GITHUB_SHA::12} : \`$NOM:$TAG@$DIGEST\`.
+          url="$(gh pr create --head "$branche" --base main --title "dev: $APP $TAG" --body "Image construite depuis ${GITHUB_SHA::12} : \`$NOM:$TAG@$DIGEST\`.
 
-          Fusionner déploie en dev (3 minutes environ). Pour la prod, une fois validée : Actions → promouvoir → Run workflow."
+          Fusionner déploie en dev (3 minutes environ). Pour la prod, une fois validée : Actions → promouvoir → Run workflow.")"
+          echo "PR : $url"
+          .github/scripts/remplacees.sh "livraison/$APP-dev-" "$branche" "$url"

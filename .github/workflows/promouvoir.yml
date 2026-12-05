@@ -46,6 +46,8 @@ jobs:
           git switch -c "$branche"
           git commit -qam "prod: $APP $tag"
           git push -q "https://x-access-token:${GH_TOKEN}@github.com/$DEPOT.git" "HEAD:refs/heads/$branche"
-          gh pr create --head "$branche" --base main --title "prod: $APP $tag" --body "Même image qu'en dev : \`$nom:$tag@$digest\`.
+          url="$(gh pr create --head "$branche" --base main --title "prod: $APP $tag" --body "Même image qu'en dev : \`$nom:$tag@$digest\`.
 
-          Fusionner déploie en prod (3 minutes environ)."
+          Fusionner déploie en prod (3 minutes environ).")"
+          echo "PR : $url"
+          .github/scripts/remplacees.sh "livraison/$APP-prod-" "$branche" "$url"

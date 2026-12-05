@@ -35,7 +35,7 @@ namespaces (`<équipe>-<app>`), l'ouverture de la prod la première fois, les me
   qui recopie **la même** image dans `prod/`. Jamais d'image reconstruite pour la prod.
 - Livraison automatique (dossier `app/` du modèle) : un push sur `main` qui touche `app/` lance **construire**
   (tests, image sur ghcr.io, PR « dev: … ») ; **promouvoir**, lancé à la main, ouvre la PR « prod: … » avec la même
-  image. Le code dans le dépôt de déploiement est une simplification pour la prise en main ; la cible est un dépôt de
+  image ; une nouvelle PR ferme celles qu'elle remplace. Le code dans le dépôt de déploiement est une simplification pour la prise en main ; la cible est un dépôt de
   code séparé.
 
 ## Kustomize
@@ -74,8 +74,20 @@ namespaces (`<équipe>-<app>`), l'ouverture de la prod la première fois, les me
 - Cloudflare : 100 Mo par requête (`413`), réponse en 100 s au plus (`524`) : traitements longs dans un Job.
 - Sortie vers Internet en 80 et 443 seulement : courriel par API HTTPS, pas en SMTP ; aucune app jointe par le réseau
   interne, même de l'équipe.
-- SQLite ou volume : une réplique, `strategy: Recreate`, migrations au démarrage.
+- SQLite ou volume : une réplique, `strategy: Recreate`, migrations au démarrage. Un retour arrière d'image ne
+  défait pas une migration : migrations compatibles avec la version précédente, sauvegarde avant une promotion en
+  prod qui migre.
+- Dépendances de l'app épinglées (fichier de verrouillage), leur écosystème ajouté à `.github/dependabot.yml`.
 - Ni métriques ni alertes fournies : supervision externe de `https://<app>.alson-lab.fr/health`.
+- Ressources : le modèle (100m, 64 Mi) ne suffit pas à une app Python ou Node (plutôt 100 à 500m, 128 à 512 Mi) ;
+  `OOMKilled` = monter `limits.memory`, dans le quota du namespace.
+- Essai local : `docker run --rm --platform linux/amd64 --user 10001 -p 8080:8080 <image>`.
+- Valeur différente en dev et en prod : commune dans `base/`, la différence dans un patch par environnement
+  (`dev/env.yaml` : Deployment, conteneur par son nom, `env`), déclaré dans `patches:` ; fusion par nom de variable.
+- Dev derrière Access (connexion par navigateur) : ni app mobile, ni script, ni webhook externe n'atteint la dev ;
+  aucun jeton de service Access fourni.
+- Un seul hôte par app : front et API sur le même hôte, répartis par chemin dans un Ingress (`/`, `/api`), ou deux
+  apps demandées à l'admin.
 
 ## Secrets : du chiffrement à l'app
 
@@ -117,11 +129,14 @@ cluster, son namespace et sous son nom ; le cluster en fait un `Secret` ordinair
 - Publique seulement si le code peut l'être (l'image contient le code, en clair pour Python ou Node) ; sinon
   privée, la cible pour du code non public. **construire** avertit : image publique, ou privée sans
   `imagePullSecrets`.
-- Privée sur ghcr.io : compte machine en **Read** sur le seul paquet, jeton classique `read:packages` à expiration
+- Privée sur ghcr.io : compte machine (compte GitHub de l'équipe, créé pour le cluster, pas pour une personne) en
+  **Read** sur le seul paquet, jeton classique `read:packages` à expiration
   (pas de jeton *fine-grained*), créés par un membre de l'équipe ; l'assistant ne manipule jamais le jeton.
 - Secret `registre` de type `docker-registry`, scellé pour dev et pour prod comme tout secret, déclaré dans
   `resources:` des deux environnements, nommé dans `base/app.yaml` (`imagePullSecrets: [{name: registre}]`).
 - Jeton expiré : `ImagePullBackOff` ; rescellez avec un nouveau jeton.
+- GitHub Free : 500 Mo de stockage et 1 Go de transfert par mois pour les images privées ; supprimer les anciennes
+  versions, garder celles de `dev/` et `prod/`.
 
 ## Ne jamais
 
