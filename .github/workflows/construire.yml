@@ -52,6 +52,11 @@ jobs:
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "digest introuvable : $digest"; exit 1; }
           echo "nom=$nom" >>"$GITHUB_OUTPUT"; echo "tag=$tag" >>"$GITHUB_OUTPUT"; echo "digest=$digest" >>"$GITHUB_OUTPUT"
           echo "Image : \`$nom:$tag@$digest\`" >>"$GITHUB_STEP_SUMMARY"
+      - name: Visibilité de l'image (avertissement seul)
+        env:
+          NOM: ${{ steps.image.outputs.nom }}
+          TAG: ${{ steps.image.outputs.tag }}
+        run: .github/scripts/visibilite.sh "$NOM" "$TAG" "deploy/$APP"
       - name: Jeton de la GitHub App
         id: app
         if: vars.HOMELAB_APP_CLIENT_ID != ''

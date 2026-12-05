@@ -112,6 +112,17 @@ cluster, son namespace et sous son nom ; le cluster en fait un `Secret` ordinair
 4. **Changer une valeur** : rechiffrer et remplacer le fichier. Une variable d'environnement n'est relue qu'au
    redémarrage du pod : relancer le Deployment (« Restart » dans Argo CD) après la fusion.
 
+## Image privée
+
+- Publique seulement si le code peut l'être (l'image contient le code, en clair pour Python ou Node) ; sinon
+  privée, la cible pour du code non public. **construire** avertit : image publique, ou privée sans
+  `imagePullSecrets`.
+- Privée sur ghcr.io : compte machine en **Read** sur le seul paquet, jeton classique `read:packages` à expiration
+  (pas de jeton *fine-grained*), créés par un membre de l'équipe ; l'assistant ne manipule jamais le jeton.
+- Secret `registre` de type `docker-registry`, scellé pour dev et pour prod comme tout secret, déclaré dans
+  `resources:` des deux environnements, nommé dans `base/app.yaml` (`imagePullSecrets: [{name: registre}]`).
+- Jeton expiré : `ImagePullBackOff` ; rescellez avec un nouveau jeton.
+
 ## Ne jamais
 
 - Changer un nom d'hôte, un namespace ou un nom d'app : ils sont fixés par l'admin (`<app>-dev.alson-lab.fr` en
