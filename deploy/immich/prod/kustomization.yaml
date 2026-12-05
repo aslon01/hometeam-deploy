@@ -9,9 +9,9 @@ resources:
   - ../base
 images:
   - name: immich
-    newName: ghcr.io/nginx/nginx-unprivileged
-    newTag: 1.31.8-alpine
-    digest: sha256:16de44aff58d6a3906f4eb1499d930378b7f0fa96fdebc7d10962d2b2a4e794b
+    newName: ghcr.io/aslon01/immich
+    newTag: sha-d7dd33d6a56d
+    digest: sha256:059794b638271415905aa51984558e917d953e4bf70f6df75555ce37943cf642
 patches:
   - target:
       kind: Ingress
