@@ -1,5 +1,5 @@
 # Construire et livrer en dev : à chaque changement de app/ sur main, teste l'app, construit l'image (linux/amd64),
-# la pousse sur ghcr.io et ouvre une PR qui la met dans deploy/immich/dev. Fusionner cette PR = déployer en dev.
+# la pousse sur ghcr.io et ouvre une PR qui la met dans deploy/hello/dev. Fusionner cette PR = déployer en dev.
 # Simplification pour la prise en main : en cible, le code et ce workflow vivent dans un dépôt de code à part
 # (README, étape 4).
 # Identifiant des PR : la GitHub App de l'équipe (variable HOMELAB_APP_CLIENT_ID, secret HOMELAB_APP_PRIVATE_KEY), pour
@@ -33,6 +33,8 @@ jobs:
           persist-credentials: false
       - name: Tests de l'app
         working-directory: app
+        env:
+          PYTHONDONTWRITEBYTECODE: "1" # pas de __pycache__ dans la copie de travail
         run: python3 -m unittest -v
       - name: Image (construction et poussée)
         id: image
@@ -81,7 +83,7 @@ jobs:
           git config user.name "livraison-homelab[bot]"
           git config user.email "livraison-homelab@users.noreply.github.com"
           git switch -c "$branche"
-          git commit -qam "dev: $APP $TAG"
+          git commit -qm "dev: $APP $TAG" -- "deploy/$APP/dev/kustomization.yaml" # ce seul fichier, rien d'autre du runner
           git push -q "https://x-access-token:${GH_TOKEN}@github.com/$DEPOT.git" "HEAD:refs/heads/$branche"
           url="$(gh pr create --head "$branche" --base main --title "dev: $APP $TAG" --body "Image construite depuis ${GITHUB_SHA::12} : \`$NOM:$TAG@$DIGEST\`.
 
