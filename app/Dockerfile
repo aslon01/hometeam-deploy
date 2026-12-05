@@ -1,4 +1,4 @@
-# Image de l'app d'exemple, construite par .github/workflows/construire.yml pour linux/amd64.
+# Image de l'app d'exemple, construite par .github/workflows/livrer.yml pour linux/amd64.
 # Image de base épinglée par digest (mise à jour par Dependabot) ; utilisateur non root à UID numérique : runAsNonRoot
 # refuse un nom d'utilisateur.
 FROM docker.io/library/python:3.15.2-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
