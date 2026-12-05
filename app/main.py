@@ -16,7 +16,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VERSION = os.environ.get("APP_VERSION", "inconnue")  # fixée au build (Dockerfile, ARG APP_VERSION)
-MESSAGE = os.environ.get("APP_MESSAGE", "Bonjour depuis le homelab test")
+MESSAGE = os.environ.get("APP_MESSAGE", "Bonjour depuis le homelab test2")
 
 
 def page(hote: str) -> bytes:
