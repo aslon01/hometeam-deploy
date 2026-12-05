@@ -1,4 +1,3 @@
-# Modèle d'équipe du homelab (aslon/homelab-tenant-template). Personnalisé par ./init.sh <équipe> [app].
 apiVersion: v1
 kind: ConfigMap
 metadata:

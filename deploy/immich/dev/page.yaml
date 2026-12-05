@@ -1,0 +1,11 @@
+# Surcharge de la page pour dev (patch strategic merge sur le ConfigMap de base)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: immich-page
+data:
+  index.html: |
+    <!doctype html>
+    <html lang="fr"><meta charset="utf-8"><title>Hello (dev)</title>
+    <h1>Bonjour depuis le homelab — dev</h1>
+    </html>
