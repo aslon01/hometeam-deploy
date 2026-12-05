@@ -35,7 +35,8 @@ namespaces (`<équipe>-<app>`), l'ouverture de la prod la première fois, les me
   qui recopie **la même** image dans `prod/`. Jamais d'image reconstruite pour la prod.
 - Livraison automatique (dossier `app/` du modèle) : un push sur `main` qui touche `app/` lance **construire**
   (tests, image sur ghcr.io, PR « dev: … ») ; **promouvoir**, lancé à la main, ouvre la PR « prod: … » avec la même
-  image ; une nouvelle PR ferme celles qu'elle remplace. Le code dans le dépôt de déploiement est une simplification pour la prise en main ; la cible est un dépôt de
+  image ; une nouvelle PR ferme celles qu'elle remplace. **fumee**, après chaque fusion dans `deploy/`, attend
+  `ok <tag>` sur `/health` (6 min au plus) ; sauté en dev sans `smoke: true` ; coupé par `HOMELAB_FUMEE=off`. Le code dans le dépôt de déploiement est une simplification pour la prise en main ; la cible est un dépôt de
   code séparé.
 
 ## Kustomize
@@ -66,6 +67,9 @@ namespaces (`<équipe>-<app>`), l'ouverture de la prod la première fois, les me
 ## Préparer son application
 
 - Écouter sur `0.0.0.0`, port supérieur à 1024 ; UID numérique (`USER 10001`), image `linux/amd64`.
+- `/health` répond exactement `ok <tag>` (tag de l'image, `APP_VERSION` au build) et rien d'autre : en dev, avec
+  `smoke: true` (décidé par l'admin), ce chemin est public, non journalisé par Access, en-têtes `Cf-Access-*`
+  forgeables.
 - N'écrire que dans un volume ou un `emptyDir` ; configuration par variables d'environnement ; journaux sur la sortie
   standard ; route de santé (`/health`) ; arrêt en moins de 30 s à `SIGTERM`.
 - HTTPS terminé chez Cloudflare : l'app reçoit `X-Forwarded-Proto: http`. Pas de redirection vers `https` dans l'app

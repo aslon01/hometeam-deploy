@@ -22,7 +22,7 @@ class TestApp(unittest.TestCase):
 
     def test_sante(self) -> None:
         with urllib.request.urlopen(f"{self.url}/health") as r:
-            self.assertEqual((r.status, r.read()), (200, b"ok\n"))
+            self.assertEqual((r.status, r.read()), (200, f"ok {main.VERSION}\n".encode()))
 
     def test_page(self) -> None:
         with urllib.request.urlopen(f"{self.url}/") as r:

@@ -1,9 +1,10 @@
 """App d'exemple du homelab : une page et une route de santé, bibliothèque standard seulement.
 
-Simplification pour la prise en main : en cible, le code vit dans son propre dépôt (voir le README, étape 4).
+Simplification pour la prise en main : en cible, le code vit dans son propre dépôt (voir le README, étape 5).
 Ce que la plateforme attend, et que cette app montre :
 - écouter sur 0.0.0.0 et sur un port supérieur à 1024 (PORT, 8080 par défaut) ;
-- répondre 200 sur une route de santé (/health) quand l'app est prête ;
+- répondre 200 sur une route de santé (/health) quand l'app est prête, avec sa version (« ok <tag> », lue par
+  le test de fumée après déploiement) ;
 - lire sa configuration dans les variables d'environnement, écrire ses journaux sur la sortie standard ;
 - s'arrêter vite et proprement à SIGTERM (Kubernetes laisse 30 s au plus).
 """
@@ -35,7 +36,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802 (nom imposé par http.server)
         if self.path == "/health":
-            corps, type_ = b"ok\n", "text/plain; charset=utf-8"
+            corps, type_ = f"ok {VERSION}\n".encode(), "text/plain; charset=utf-8"  # lu par le test de fumée
         elif self.path == "/":
             corps, type_ = page(self.headers.get("Host", "?")), "text/html; charset=utf-8"
         else:
