@@ -39,5 +39,4 @@ jobs:
         run: |
           [ "$AVEC_APP" = true ] || echo "::warning title=Sans GitHub App::PR ouverte par GITHUB_TOKEN : GitHub n'y lance pas la CI du homelab. Fermez puis rouvrez la PR pour la lancer."
           .github/scripts/image.sh copier "deploy/$APP/dev/kustomization.yaml" "deploy/$APP/prod/kustomization.yaml"
-          if git diff --quiet; then echo "La prod a déjà l'image de dev : rien à promouvoir." >>"$GITHUB_STEP_SUMMARY"; exit 0; fi
           .github/scripts/pr.sh "$APP" prod "Promotion à la main de l'image de dev. Fusionner = déployer en prod (3 minutes environ), puis le workflow fumee vérifie la prod." >/dev/null
