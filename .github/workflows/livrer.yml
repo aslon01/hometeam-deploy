@@ -1,5 +1,6 @@
 # Livrer : à chaque changement de app/ sur main, un seul pipeline, visible dans Actions → livrer :
-#   build (tests, image linux/amd64 sur ghcr.io)
+#   tests (de l'app, sur le code fusionné)
+#   → build (image linux/amd64 sur ghcr.io)
 #   → dev (PR « dev: » ouverte puis fusionnée dès que homelab / verifier est vert : déploiement continu en dev)
 #   → fumée dev (/health répond « ok <tag> » ; déploiement de l'environnement GitHub dev, voir Deployments)
 #   → PR prod (PR « prod: » ouverte, même image : la valider = la relire et la fusionner)
@@ -27,9 +28,26 @@ concurrency:
 env:
   APP: immich
 jobs:
-  build:
-    name: build (tests, image)
+  tests:
+    name: tests
     if: github.repository != 'aslon/homelab-tenant-template' # pas dans le modèle lui-même
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tests de l'app
+        working-directory: app
+        env:
+          PYTHONDONTWRITEBYTECODE: "1" # pas de __pycache__ dans la copie de travail
+        run: python3 -m unittest -v
+
+  build:
+    name: build (image)
+    needs: tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -43,11 +61,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Tests de l'app
-        working-directory: app
-        env:
-          PYTHONDONTWRITEBYTECODE: "1" # pas de __pycache__ dans la copie de travail
-        run: python3 -m unittest -v
       - name: Image (construction et poussée)
         id: image
         env:
@@ -158,7 +171,7 @@ jobs:
           fi
 
   prod:
-    name: PR prod (à valider)
+    name: PR prod ouverte
     needs: [build, fumee-dev]
     if: needs.fumee-dev.outputs.verifie == 'true' # jamais de PR prod pour une dev non vérifiée
     runs-on: ubuntu-24.04
@@ -191,7 +204,7 @@ jobs:
           [ -z "$url" ] || echo "Validation de la prod : $url" >>"$GITHUB_STEP_SUMMARY"
 
   fumee-prod:
-    name: fumée prod (après validation)
+    name: fumée prod, après fusion de la PR
     needs: [build, prod]
     # Sauté au premier passage (la prod attend la fusion de sa PR) ; relancé par fumee (relancer.sh) à la fusion.
     if: github.run_attempt > 1 && needs.prod.result == 'success'
