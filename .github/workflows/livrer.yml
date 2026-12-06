@@ -39,11 +39,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Tests de l'app
-        working-directory: app
-        env:
-          PYTHONDONTWRITEBYTECODE: "1" # pas de __pycache__ dans la copie de travail
-        run: python3 -m unittest -v
+      - name: Tests de l'app (bilan sous le graphe)
+        run: .github/scripts/tests.sh
 
   build:
     name: build (image)
@@ -168,6 +165,7 @@ jobs:
             echo "::warning title=Prod non proposée::dev n'est pas vérifiable (/health derrière Access : demandez smoke: true à l'admin). Vérifiez dev vous-même, puis Actions → promouvoir."
           else
             echo "verifie=true" >>"$GITHUB_OUTPUT"
+            echo "Dev vérifiée : https://$APP-dev.alson-lab.fr" >>"$GITHUB_STEP_SUMMARY"
           fi
 
   prod:
@@ -228,3 +226,5 @@ jobs:
             exit 1
           fi
           .github/scripts/fumee.sh app "$APP" prod
+          printf 'Prod vérifiée : https://%s.alson-lab.fr\n\nDev, vérifiée au premier passage (tentative 1) : https://%s-dev.alson-lab.fr\n' \
+            "$APP" "$APP" >>"$GITHUB_STEP_SUMMARY"
