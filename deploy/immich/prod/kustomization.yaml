@@ -10,8 +10,8 @@ resources:
 images:
   - name: immich
     newName: ghcr.io/aslon01/immich
-    newTag: sha-fb0d0b4198f0
-    digest: sha256:0bb7a4f67ad2fc7555fe6b1a52fb5690e83b01ded24cff139932f0677a29d0e9
+    newTag: sha-670a16950646
+    digest: sha256:c22c7e4ea4719c8dd93a07ed22c05a19fbdcf23e9e08e8ce3d4f982c4679bcd9
 patches:
   - target:
       kind: Ingress
