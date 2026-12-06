@@ -24,6 +24,9 @@ url="$(gh pr create --head "$branche" --base main --title "$env: $app $tag$suffi
 
 $corps")"
 echo "PR : $url" >&2
+# Étiquette « livraison » : ces PR restent hors des notes de version (.github/release.yml). Sans échec possible.
+gh label create livraison --color ededed --description "PR de livraison (workflows livrer, publier, promouvoir)" >/dev/null 2>&1 || true
+gh pr edit "$url" --add-label livraison >/dev/null 2>&1 || echo "::warning title=Étiquette livraison non posée::$url apparaîtra dans les notes de version." >&2
 .github/scripts/remplacees.sh "livraison/$app-$env-" "$branche" "$url" >&2
 [ -z "${GITHUB_OUTPUT:-}" ] || echo "url=$url" >>"$GITHUB_OUTPUT"
 echo "$url"
