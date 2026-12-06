@@ -10,8 +10,8 @@ resources:
 images:
   - name: immich                   # le nom écrit dans base/app.yaml
     newName: ghcr.io/aslon01/immich
-    newTag: sha-8ab0adbbe57f         # tag précis, jamais latest
-    digest: sha256:8f25a454973e39f744061d79447606f9c34841b77e7c96decf3dc97ddcfc4b04
+    newTag: sha-1322ef12cc0d         # tag précis, jamais latest
+    digest: sha256:67ca158f43d522a2b7c5cf606b2e9e8ac14b66ab59e022374c77ab24cc6ad5c8
 patches:
   - path: page.yaml              # surcharge du ConfigMap immich-page
   - target:
