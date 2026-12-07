@@ -64,3 +64,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# Essai du 07/12/2026 : livraison sous la règle de branche de main.
