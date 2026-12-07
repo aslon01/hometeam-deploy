@@ -2,7 +2,7 @@
 # Ferme les PR de livraison remplacées : toutes les PR ouvertes dont la branche commence par <préfixe>, sauf <branche>,
 # avec un commentaire qui renvoie à la nouvelle. Évite qu'une ancienne PR fusionnée après la nouvelle ramène une
 # ancienne image. Les branches fermées sont supprimées. Utilise gh (GH_TOKEN).
-#   remplacees.sh <préfixe, ex. livraison/hello-dev-> <branche de la nouvelle PR> <URL ou numéro de la nouvelle PR>
+#   remplacees.sh <préfixe, ex. livraison/immich-dev-> <branche de la nouvelle PR> <URL ou numéro de la nouvelle PR>
 set -euo pipefail
 prefixe="$1" garder="$2" nouvelle="$3"
 # La nouvelle PR est déjà ouverte : une erreur passagère de l'API (HTTP 500 vu le 05/12/2026) ne doit pas faire
